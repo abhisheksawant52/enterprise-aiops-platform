@@ -1,0 +1,30 @@
+replicaCount: 2
+
+image:
+  repository: ghcr.io/abhisheksawant52/enterprise-aiops-platform
+  tag: latest
+  pullPolicy: IfNotPresent
+
+service:
+  type: ClusterIP
+  port: 80
+  targetPort: 8000
+
+config:
+  logLevel: INFO
+  anomalyZscoreThreshold: "3.0"
+  ewmaAlpha: "0.3"
+  correlationWindowSeconds: "300"
+  dedupWindowSeconds: "60"
+
+resources:
+  requests:
+    cpu: 100m
+    memory: 256Mi
+  limits:
+    cpu: 500m
+    memory: 512Mi
+
+metrics:
+  enabled: true
+  path: /metrics

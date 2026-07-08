@@ -1,0 +1,53 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ .Release.Name }}
+  labels:
+    app.kubernetes.io/name: enterprise-aiops-platform
+spec:
+  replicas: {{ .Values.replicaCount }}
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: enterprise-aiops-platform
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: enterprise-aiops-platform
+      {{- if .Values.metrics.enabled }}
+      annotations:
+        prometheus.io/scrape: "true"
+        prometheus.io/port: "{{ .Values.service.targetPort }}"
+        prometheus.io/path: "{{ .Values.metrics.path }}"
+      {{- end }}
+    spec:
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+      containers:
+        - name: aiops
+          image: "{{ .Values.image.repository }}:{{ .Values.image.tag }}"
+          imagePullPolicy: {{ .Values.image.pullPolicy }}
+          ports:
+            - name: http
+              containerPort: {{ .Values.service.targetPort }}
+          env:
+            - name: AIOPS_LOG_LEVEL
+              value: "{{ .Values.config.logLevel }}"
+            - name: AIOPS_ANOMALY_ZSCORE_THRESHOLD
+              value: "{{ .Values.config.anomalyZscoreThreshold }}"
+            - name: AIOPS_EWMA_ALPHA
+              value: "{{ .Values.config.ewmaAlpha }}"
+            - name: AIOPS_CORRELATION_WINDOW_SECONDS
+              value: "{{ .Values.config.correlationWindowSeconds }}"
+            - name: AIOPS_DEDUP_WINDOW_SECONDS
+              value: "{{ .Values.config.dedupWindowSeconds }}"
+          resources:
+            {{- toYaml .Values.resources | nindent 12 }}
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: http
+          readinessProbe:
+            httpGet:
+              path: /ready
+              port: http

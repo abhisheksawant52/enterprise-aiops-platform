@@ -1,0 +1,12 @@
+apiVersion: v2
+name: enterprise-aiops-platform
+description: AIOps platform for anomaly detection, alert correlation, and noise reduction
+type: application
+version: 0.1.0
+appVersion: "0.1.0"
+keywords:
+  - aiops
+  - observability
+  - anomaly-detection
+maintainers:
+  - name: Abhishek Sawant
